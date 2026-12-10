@@ -18,7 +18,7 @@ Read [README.md](../README.md) for day-to-day setup. YouVersion's own steps are 
    simplebible://callback
    ```
 
-   The app scheme in `app.json` is `simplebible`. The redirect the provider uses is `AUTH_REDIRECT_URI` in `src/lib/youversion.ts`. Those two have to stay in lockstep. Sign-in scopes are the SDK default, `profile` and `email`. Highlights are not requested.
+   The app scheme in `app.json` is `simplebible`. The redirect the provider uses is `AUTH_REDIRECT_URI` in `src/lib/youversion.ts`. Those two have to stay in lockstep. Sign-in uses the SDK defaults (`profile`, `email`, and from 2.6.0 also `read_notes` / `write_notes` for reader notes). The app does not set `auth.permissions`; highlight sync still requires the user to grant highlights when prompted in the reader.
 
 3. The callback route is already in the app. `src/app/callback.tsx` matches `simplebible://callback`. The root layout is a stack: Home, Read, and Settings stay in one tab navigator, and `callback` is a separate screen. A hidden native tab cannot be opened, so the callback is not a tab. When the redirect arrives, that screen goes back to the tab you left, or to Home if there is nothing to go back to. You still register the URI in the console (step 2) before testing sign-in on a device.
 
@@ -93,7 +93,7 @@ Both stores will reject the binary until the listing exists.
 - App privacy (Apple) and Data safety (Play). Match the answers to `ios.privacyManifests` in `app.json` and to the privacy page:
   - Not used for tracking. No advertising ID.
   - If the person signs in: name, email address, and YouVersion user id, linked to that account, used for app functionality.
-  - Installation id, linked after sign-in, used for app functionality, not for tracking. `@youversion/platform-react-native-expo-core` 2.4.0 creates it once with `Crypto.randomUUID()`, stores it on the device, and sends that value as `X-YVP-Installation-Id` on scripture requests and on token requests. Sign-in also puts the same id on the authorize request, so YouVersion can tie this install to the account. `expo-application` is used for the display name only. The privacy manifest lists this as Other Data Types (`NSPrivacyCollectedDataTypeOtherDataTypes`), linked. On Apple's form, use Other Data. On Play's form, describe the same random per-install id.
+  - Installation id, linked after sign-in, used for app functionality, not for tracking. `@youversion/platform-react-native-expo-core` 2.6.0 creates it once with `Crypto.randomUUID()`, stores it on the device, and sends that value as `X-YVP-Installation-Id` on scripture requests and on token requests. Sign-in also puts the same id on the authorize request, so YouVersion can tie this install to the account. `expo-application` is used for the display name only. The privacy manifest lists this as Other Data Types (`NSPrivacyCollectedDataTypeOtherDataTypes`), linked. On Apple's form, use Other Data. On Play's form, describe the same random per-install id.
   - Data is sent over HTTPS to YouVersion (`api.youversion.com`) and, at launch, to Expo's update service.
   - No camera, microphone, location, contacts, or photo-library prompts. Android blocks those permissions, plus storage permissions and the advertising ID, so a library cannot add them quietly.
 - Data deletion. Deleting the app removes on-device reading data and tokens. A YouVersion account is deleted through YouVersion, not through this app. Point Play's deletion link at the privacy page section that says this.
