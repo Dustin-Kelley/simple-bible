@@ -1,4 +1,5 @@
 import { YouVersionAuthButton } from '@youversion/platform-react-native-expo-ui';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -72,6 +73,14 @@ function AccountSection() {
               }}
               className="border-border bg-background h-12 w-full items-center justify-center rounded-full border">
               <Text className="text-foreground text-sm font-semibold">Sign out</Text>
+            </Pressable>
+          ) : null}
+          {state.status !== 'signed-out' ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/delete-account')}
+              className="border-destructive/40 bg-background h-12 w-full items-center justify-center rounded-full border">
+              <Text className="text-destructive text-sm font-semibold">Delete account</Text>
             </Pressable>
           ) : null}
           <View className="w-full items-stretch">

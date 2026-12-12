@@ -69,7 +69,18 @@ export function AppleAuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     async function load() {
-      const stored = await readAppleAccount();
+      let stored = await readAppleAccount();
+      if (
+        __DEV__ &&
+        !stored &&
+        process.env.EXPO_PUBLIC_E2E_SEED_APPLE === '1'
+      ) {
+        stored = {
+          user: 'e2e-apple-user',
+          name: 'E2E Apple User',
+          email: 'e2e@example.com',
+        };
+      }
       if (cancelled) return;
       setAccount(stored);
       setIsLoading(false);
@@ -232,6 +243,19 @@ export function useAuthState() {
     apple: apple.account,
   });
 
+  const signOutYouVersion = useCallback(async () => {
+    await youVersion.signOut();
+  }, [youVersion]);
+
+  /** Clears local session data for whichever account is active (one at a time). */
+  const deleteLocalAccount = useCallback(async () => {
+    if (youVersion.isAuthenticated) {
+      await youVersion.signOut();
+      return;
+    }
+    await apple.signOut();
+  }, [apple, youVersion]);
+
   return {
     state,
     isLoading: youVersion.isLoading || apple.isLoading,
@@ -239,5 +263,7 @@ export function useAuthState() {
     appleError: apple.error,
     signInWithApple: apple.signIn,
     signOutApple: apple.signOut,
+    signOutYouVersion,
+    deleteLocalAccount,
   };
 }
