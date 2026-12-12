@@ -49,6 +49,7 @@ function AppProviders({ appKey }: { appKey: string }) {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="callback" options={{ animation: 'none', gestureEnabled: false }} />
+            <Stack.Screen name="delete-account" options={{ presentation: 'modal' }} />
           </Stack>
           <PortalHost />
         </ThemeProvider>
