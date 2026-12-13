@@ -59,9 +59,7 @@ export default function HomeScreen() {
   const [openingDaily, setOpeningDaily] = useState(false);
   const [dailyError, setDailyError] = useState(false);
 
-  // The Verse of the Day card is deliberately inverted against the app chrome:
-  // a near-black card on the light screen, a light card on the dark screen.
-  const votdTheme = colorScheme === 'dark' ? 'light' : 'dark';
+  const votdTheme = colorScheme;
   const [lastRead, setLastReadState] = useState<LastRead | null>(null);
   const [saved, setSaved] = useState<SavedVerse[]>([]);
 
@@ -163,7 +161,7 @@ export default function HomeScreen() {
           <ProfileAvatar onPress={() => router.navigate('/settings')} />
         </View>
 
-        {/* Clip to the SDK card radius so the inverted card stays one shape. */}
+        {/* Clip to the SDK card radius so the card stays one shape. */}
         <View className="mt-6 overflow-hidden rounded-2xl">
           <VerseOfTheDay
             versionId={DEFAULT_VERSION_ID}
