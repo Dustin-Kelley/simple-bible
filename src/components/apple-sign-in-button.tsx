@@ -7,9 +7,9 @@ type AppleSignInButtonProps = {
 };
 
 export function AppleSignInButton({ colorScheme, onPress }: AppleSignInButtonProps) {
-  let buttonStyle = AppleAuthentication.AppleAuthenticationButtonStyle.BLACK;
+  let buttonStyle = AppleAuthentication.AppleAuthenticationButtonStyle.WHITE;
   if (colorScheme === 'dark') {
-    buttonStyle = AppleAuthentication.AppleAuthenticationButtonStyle.WHITE;
+    buttonStyle = AppleAuthentication.AppleAuthenticationButtonStyle.BLACK;
   }
 
   return (

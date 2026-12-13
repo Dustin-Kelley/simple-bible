@@ -84,7 +84,7 @@ function AccountSection() {
             </Pressable>
           ) : null}
           <View className="w-full items-stretch">
-            <YouVersionAuthButton mode="auto" />
+            <YouVersionAuthButton mode="auto" background={colorScheme} />
           </View>
         </View>
         {appleError ? (

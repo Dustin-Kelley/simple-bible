@@ -30,12 +30,12 @@ function MissingAppKey() {
 }
 
 function AppProviders({ appKey }: { appKey: string }) {
-  const { preference, colorScheme } = useThemePreference();
+  const { colorScheme } = useThemePreference();
 
   return (
     <YouVersionProvider
       appKey={appKey}
-      theme={preference === 'system' ? 'system' : preference}
+      theme={colorScheme}
       auth={{ redirectUri: AUTH_REDIRECT_URI }}
       fallback={
         <View className="bg-background flex-1 items-center justify-center">
