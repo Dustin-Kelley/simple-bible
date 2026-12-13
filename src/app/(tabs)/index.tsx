@@ -10,6 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PreviouslySavedNotes } from '@/components/previously-saved-notes';
 import { ProfileAvatar } from '@/components/profile-avatar';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -206,6 +207,13 @@ export default function HomeScreen() {
             </Text>
           </View>
         </Pressable>
+
+        {state.status !== 'apple' ? (
+          <>
+            <SectionLabel className="mb-3 mt-7">Previously saved notes</SectionLabel>
+            <PreviouslySavedNotes authState={state} />
+          </>
+        ) : null}
 
         {latestSaved ? (
           <>
