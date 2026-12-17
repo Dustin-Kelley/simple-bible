@@ -194,7 +194,7 @@ export default function HomeScreen() {
         <SectionLabel className="mb-3 mt-7">Continue reading</SectionLabel>
         <Pressable
           onPress={() => openChapter(continueTarget)}
-          className="bg-secondary dark:border-border flex-row items-center gap-4 rounded-[18px] p-[18px] dark:border">
+          className="bg-card dark:border-border flex-row items-center gap-4 rounded-[18px] p-[18px] dark:border">
           <View className="bg-accent h-[50px] w-[50px] items-center justify-center rounded-[14px]">
             <Icon as={BookOpen} size={24} className="text-primary" strokeWidth={1.8} />
           </View>
@@ -223,7 +223,7 @@ export default function HomeScreen() {
                 <Pressable
                   key={`${item.reference}-${item.versionId}-${item.savedAt}`}
                   onPress={() => openSaved(item)}
-                  className="bg-secondary dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">
+                  className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">
                   <Text className="text-primary text-xs font-semibold">{item.label}</Text>
                   <Text className="text-muted-foreground mt-1 text-[13px] font-medium">
                     Open in reader

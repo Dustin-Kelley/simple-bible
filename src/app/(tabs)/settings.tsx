@@ -53,7 +53,7 @@ function AccountSection() {
   return (
     <>
       <SectionLabel className="mb-2.5 mt-7">Account</SectionLabel>
-      <View className="bg-secondary rounded-[20px] px-4 py-[15px]">
+      <View className="bg-card rounded-[20px] px-4 py-[15px]">
         <Text className="text-foreground text-base font-medium">{accountTitle(state, isLoading)}</Text>
         <Text className="text-muted-foreground mt-1 text-[13px] leading-5">{accountDetail(state)}</Text>
         <View className="mt-4 w-full gap-3">
@@ -101,7 +101,7 @@ function AppearanceSection() {
   return (
     <>
       <SectionLabel className="mb-2.5 mt-6">Appearance</SectionLabel>
-      <View className="bg-secondary rounded-[20px] px-4 py-[15px]">
+      <View className="bg-card rounded-[20px] px-4 py-[15px]">
         <Text className="text-foreground text-base font-medium">Theme</Text>
         <Text className="text-muted-foreground mt-1 text-[13px] leading-5">
           Choose light, dark, or match your device setting.

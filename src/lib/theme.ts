@@ -2,11 +2,17 @@ import { DarkTheme, DefaultTheme } from 'expo-router';
 
 type Theme = typeof DefaultTheme;
 
+/** Matches `@youversion/platform-react-native-expo-ui` semantic `tokens.card` (palette gray2 / gray45). */
+export const CARD_SURFACE = {
+  light: '#fcfafa',
+  dark: '#232121',
+} as const;
+
 export const THEME = {
   light: {
     background: 'hsl(0 0% 100%)',
     foreground: 'hsl(223 14% 10%)',
-    card: 'hsl(0 0% 100%)',
+    card: CARD_SURFACE.light,
     cardForeground: 'hsl(223 14% 10%)',
     popover: 'hsl(0 0% 100%)',
     popoverForeground: 'hsl(223 14% 10%)',
@@ -32,7 +38,7 @@ export const THEME = {
   dark: {
     background: 'hsl(225 13% 6%)',
     foreground: 'hsl(220 13% 95%)',
-    card: 'hsl(222 13% 10%)',
+    card: CARD_SURFACE.dark,
     cardForeground: 'hsl(220 13% 95%)',
     popover: 'hsl(222 13% 10%)',
     popoverForeground: 'hsl(220 13% 95%)',

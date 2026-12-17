@@ -7,7 +7,8 @@
     /* Simple Bible — Light · white surfaces · neutral grays · red accent (#E5384A) */
     --background: 0 0% 100%;
     --foreground: 223 14% 10%;
-    --card: 0 0% 100%;
+    /* YouVersion SDK card surface (gray2) — matches Verse of the Day */
+    --card: 0 25% 98%;
     --card-foreground: 223 14% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 223 14% 10%;
@@ -43,7 +44,8 @@
     /* Simple Bible — Dark · near-black surfaces · cool grays · red accent (#FF4F5E) */
     --background: 225 13% 6%;
     --foreground: 220 13% 95%;
-    --card: 222 13% 10%;
+    /* YouVersion SDK card surface (gray45) — matches Verse of the Day */
+    --card: 0 3% 13%;
     --card-foreground: 220 13% 95%;
     --popover: 222 13% 10%;
     --popover-foreground: 220 13% 95%;

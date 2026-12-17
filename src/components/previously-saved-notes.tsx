@@ -37,7 +37,7 @@ function NotesPrompt({ onSignInPress }: { onSignInPress: () => void }) {
     <Pressable
       onPress={onSignInPress}
       accessibilityRole="button"
-      className="bg-secondary dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
+      className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
       <Text className="text-foreground text-[15px] font-semibold leading-5">
         Sign in with YouVersion to see notes you have saved
       </Text>
@@ -107,7 +107,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
 
   if (loadState.status === 'loading' || loadState.status === 'idle') {
     return (
-      <View className="bg-secondary dark:border-border flex-row items-center justify-center gap-3 rounded-[18px] px-[18px] py-6 dark:border">
+      <View className="bg-card dark:border-border flex-row items-center justify-center gap-3 rounded-[18px] px-[18px] py-6 dark:border">
         <ActivityIndicator />
         <Text className="text-muted-foreground text-[13px] font-medium">Loading your notes…</Text>
       </View>
@@ -121,7 +121,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
           void loadNotes();
         }}
         accessibilityRole="button"
-        className="bg-secondary dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
+        className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
         <Text className="text-foreground text-[15px] font-semibold">Could not load your notes</Text>
         <Text className="text-primary mt-1 text-[13px] font-semibold">Tap to try again</Text>
       </Pressable>
@@ -130,7 +130,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
 
   if (loadState.status === 'empty') {
     return (
-      <View className="bg-secondary dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
+      <View className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
         <Text className="text-muted-foreground text-[13px] font-medium leading-5">
           No saved notes yet. Add a note while reading in the YouVersion reader.
         </Text>
@@ -171,7 +171,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
             key={note.id}
             onPress={() => openNote(note)}
             disabled={!note.passage}
-            className="bg-secondary dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">
+            className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">
             <Text className="text-primary text-xs font-semibold">{label}</Text>
             {snippet.length > 0 ? (
               <Text className="text-foreground mt-1.5 text-[13px] font-medium leading-5" numberOfLines={3}>
