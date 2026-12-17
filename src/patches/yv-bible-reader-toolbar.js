@@ -43,6 +43,13 @@ const CAPSULE_GAP = 8;
 const TOOLBAR_PADDING_START = 16;
 const TOOLBAR_PADDING_END = 12;
 const MENU_ICON_SIZE = 20;
+/** iOS-style menu: 44pt rows, inset panel, space between items (mobile-native). */
+const MENU_ROW_MIN_HEIGHT = 44;
+const MENU_WIDTH = 240;
+const MENU_INSET = 12;
+const MENU_ROW_SPACING = 8;
+const MENU_ICON_LABEL_GAP = 10;
+const MENU_ITEM_RADIUS = 10;
 const TOOLBAR_ICON_SIZE = 24;
 const MORE_HIT = 44;
 const SEARCH_HIT = 44;
@@ -63,8 +70,12 @@ export function versionLabelWidth(rowWidth) {
     const available = Math.max(0, pickerWidth - PICKER_RESERVED);
     return Math.min(VERSION_LABEL_MAX, Math.max(VERSION_LABEL_MIN, available * VERSION_LABEL_SHARE));
 }
-function MenuRow({ testID, iconTestID, onPress, icon, label, }) {
-    return (_jsx(Popover.Close, { onPress: onPress, testID: testID, style: styles.menuItem, children: _jsxs(View, { style: styles.menuItemRow, children: [_jsx(View, { testID: iconTestID, children: icon }), _jsx(Popover.Text, { maxFontSizeMultiplier: READER_BAR_MAX_FONT_SCALE, numberOfLines: 1, children: label })] }) }));
+function MenuRow({ testID, iconTestID, onPress, icon, label, showSeparator = false, }) {
+    const tokens = useTokens();
+    const itemStyle = showSeparator
+        ? [styles.menuItem, styles.menuItemSeparator, { borderBottomColor: tokens.border }]
+        : styles.menuItem;
+    return (_jsx(Popover.Close, { onPress: onPress, testID: testID, style: itemStyle, children: _jsxs(View, { style: styles.menuItemRow, children: [_jsx(View, { style: styles.menuItemIcon, testID: iconTestID, children: icon }), _jsx(Popover.Text, { maxFontSizeMultiplier: READER_BAR_MAX_FONT_SCALE, numberOfLines: 1, style: styles.menuItemLabel, children: label })] }) }));
 }
 /**
  * Figma's capsule shadow: a tight layer and a wide one, centered on the capsule.
@@ -140,7 +151,8 @@ function ToolbarSearchAction({ onPress }) {
 function ToolbarMoreMenu({ showAuth, signedIn, onSettingsPress, onSignInPress, onSignOutPress, }) {
     const tokens = useTokens();
     const { t } = useSdkTranslation();
-    return (_jsxs(Popover, { children: [_jsx(Popover.Trigger, { testID: "reader-toolbar-menu", accessibilityLabel: t('moreMenuAriaLabel'), style: moreHitStyle(tokens), children: _jsx(MoreIcon, { color: tokens.foreground, size: TOOLBAR_ICON_SIZE }) }), _jsxs(Popover.Content, { align: "end", style: styles.menu, children: [_jsx(MenuRow, { testID: "reader-toolbar-settings", iconTestID: "reader-toolbar-settings-icon", onPress: onSettingsPress, icon: _jsx(AaIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('fontAndSettings') }), showAuth && !signedIn ? (_jsx(MenuRow, { testID: "reader-toolbar-sign-in", iconTestID: "reader-toolbar-sign-in-icon", onPress: onSignInPress, icon: _jsx(PersonIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('signIn') })) : null, showAuth && signedIn ? (_jsx(MenuRow, { testID: "reader-toolbar-sign-out", iconTestID: "reader-toolbar-sign-out-icon", onPress: onSignOutPress, icon: _jsx(PersonIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('signOut') })) : null] })] }));
+    const settingsHasRowBelow = showAuth;
+    return (_jsxs(Popover, { children: [_jsx(Popover.Trigger, { testID: "reader-toolbar-menu", accessibilityLabel: t('moreMenuAriaLabel'), style: moreHitStyle(tokens), children: _jsx(MoreIcon, { color: tokens.foreground, size: TOOLBAR_ICON_SIZE }) }), _jsxs(Popover.Content, { align: "end", style: styles.menu, children: [_jsx(MenuRow, { testID: "reader-toolbar-settings", iconTestID: "reader-toolbar-settings-icon", onPress: onSettingsPress, showSeparator: settingsHasRowBelow, icon: _jsx(AaIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('fontAndSettings') }), showAuth && !signedIn ? (_jsx(MenuRow, { testID: "reader-toolbar-sign-in", iconTestID: "reader-toolbar-sign-in-icon", onPress: onSignInPress, icon: _jsx(PersonIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('signIn') })) : null, showAuth && signedIn ? (_jsx(MenuRow, { testID: "reader-toolbar-sign-out", iconTestID: "reader-toolbar-sign-out-icon", onPress: onSignOutPress, icon: _jsx(PersonIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('signOut') })) : null] })] }));
 }
 export function BibleReaderToolbar({ bookLabel, isBookTitleLoading, chapter, versionLabel, isVersionLoading, showAuth, signedIn, canGoPrevious, canGoNext, onPreviousChapterPress, onNextChapterPress, onChapterPress, onVersionPress, onSearchPress, onSettingsPress, onSignInPress, onSignOutPress, }) {
     const tokens = useTokens();
@@ -214,21 +226,36 @@ const styles = StyleSheet.create({
         paddingHorizontal: VERSION_PADDING,
     },
     menu: {
-        width: 220,
-        padding: 4,
+        width: MENU_WIDTH,
+        padding: MENU_INSET,
+        gap: MENU_ROW_SPACING,
         flexDirection: 'column',
         alignItems: 'stretch',
     },
     menuItem: {
         width: '100%',
+        minHeight: MENU_ROW_MIN_HEIGHT,
         paddingVertical: 12,
         paddingHorizontal: 16,
-        borderRadius: 8,
+        borderRadius: MENU_ITEM_RADIUS,
+    },
+    menuItemSeparator: {
+        borderBottomWidth: StyleSheet.hairlineWidth,
     },
     menuItemRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: MENU_ICON_LABEL_GAP,
+        width: '100%',
+    },
+    menuItemIcon: {
+        width: MENU_ICON_SIZE,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    menuItemLabel: {
+        flex: 1,
+        flexShrink: 1,
     },
 });
 //# sourceMappingURL=bible-reader-toolbar.js.map
