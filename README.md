@@ -132,6 +132,8 @@ JavaScript-only fixes for a build already in the store, with the same native fin
 eas update --channel production --environment production --message "Describe the change"
 ```
 
+Merges to `master` also publish an iOS production OTA automatically (`.github/workflows/eas-ota-ios-production.yml`) when the iOS fingerprint still matches a finished production App Store build on EAS. Add a GitHub repository secret `EXPO_TOKEN` with an Expo access token that can publish updates for this project.
+
 Use channel `preview` or `development` to target those builds. A native change, including a new native module, needs a new build. The App Key is baked in at bundle time, so changing it needs a new update or a new build.
 
 ## Privacy
