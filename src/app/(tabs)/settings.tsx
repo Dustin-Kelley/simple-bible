@@ -44,6 +44,16 @@ function accountDetail(state: AuthState): string {
   return 'Sign in with Apple or YouVersion. Highlight sync uses YouVersion. Apple sign-in stays on this device. Reading works without an account.';
 }
 
+function deleteAccountSummary(state: AuthState): string {
+  if (state.status === 'apple') {
+    return 'Removes your name, email, and Apple user ID stored on this device.';
+  }
+  if (state.status === 'youversion') {
+    return 'Signs you out and clears YouVersion tokens and cached data on this device. Your bible.com account is not deleted.';
+  }
+  return '';
+}
+
 function AccountSection() {
   const { colorScheme } = useThemePreference();
   const { state, isLoading, appleAvailable, appleError, signInWithApple, signOutApple } =
@@ -75,14 +85,6 @@ function AccountSection() {
               <Text className="text-foreground text-sm font-semibold">Sign out</Text>
             </Pressable>
           ) : null}
-          {state.status !== 'signed-out' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/delete-account')}
-              className="border-destructive/40 bg-background h-12 w-full items-center justify-center rounded-full border">
-              <Text className="text-destructive text-sm font-semibold">Delete account</Text>
-            </Pressable>
-          ) : null}
           <View className="w-full items-stretch">
             <YouVersionAuthButton mode="auto" background={colorScheme} />
           </View>
@@ -90,6 +92,30 @@ function AccountSection() {
         {appleError ? (
           <Text className="text-destructive mt-3 text-center text-[13px] leading-5">{appleError}</Text>
         ) : null}
+      </View>
+    </>
+  );
+}
+
+function DangerZoneSection() {
+  const { state } = useAuthState();
+  if (state.status === 'signed-out') {
+    return null;
+  }
+
+  return (
+    <>
+      <SectionLabel className="mb-2.5 mt-7">Danger zone</SectionLabel>
+      <View className="border-destructive/35 bg-secondary rounded-[20px] border px-4 py-[15px]">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/delete-account')}
+          className="border-destructive/50 bg-background h-12 w-full items-center justify-center rounded-full border">
+          <Text className="text-destructive text-sm font-semibold">Delete account</Text>
+        </Pressable>
+        <Text className="text-muted-foreground mt-2.5 text-[13px] leading-5">
+          {deleteAccountSummary(state)}
+        </Text>
       </View>
     </>
   );
@@ -142,6 +168,8 @@ export default function SettingsScreen() {
         <AccountSection />
 
         <AppearanceSection />
+
+        <DangerZoneSection />
 
         <Text className="text-muted-foreground mt-7 px-2 text-center text-[13px] leading-5">
           Scripture content is provided by YouVersion. Version-specific copyright attributions appear
