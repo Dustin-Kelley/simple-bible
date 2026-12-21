@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { User } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
@@ -10,9 +11,12 @@ import { useAuthState } from '@/providers/apple-auth';
 function initialsFrom(name: string | null | undefined) {
   const parts = name?.trim().split(/\s+/).filter(Boolean) ?? [];
   if (parts.length === 0) return null;
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
   return parts
     .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
+    .map((part) =>
+      (segmenter?.segment(part).containing(0)?.segment ?? Array.from(part)[0]).toUpperCase()
+    )
     .join('');
 }
 
@@ -32,6 +36,7 @@ type ProfileAvatarProps = {
  */
 export function ProfileAvatar({ onPress, size = 48 }: ProfileAvatarProps) {
   const { state } = useAuthState();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   let avatarUrl: string | null = null;
   let name: string | null = null;
@@ -55,9 +60,10 @@ export function ProfileAvatar({ onPress, size = 48 }: ProfileAvatarProps) {
       // shrink-0 so a long greeting never squashes the avatar into an oval.
       className="shrink-0 overflow-hidden"
       style={box}>
-      {avatarUrl ? (
+      {avatarUrl && avatarUrl !== failedUrl ? (
         <Image
           source={{ uri: avatarUrl }}
+          onError={() => setFailedUrl(avatarUrl)}
           style={box}
           contentFit="cover"
           transition={150}
@@ -66,6 +72,8 @@ export function ProfileAvatar({ onPress, size = 48 }: ProfileAvatarProps) {
       ) : initials ? (
         <View className="bg-accent h-full w-full items-center justify-center">
           <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
             className="text-primary font-extrabold"
             style={{ fontSize: Math.round(size * 0.34) }}>
             {initials}

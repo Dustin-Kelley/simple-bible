@@ -2,6 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+html, body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+html #root {
+  height: 100dvh;
+}
+
+html :is(button, [role='button'], a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html :is(button, [role='button'], a) .select-text {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html :is(button, [role='button'], a):active {
+  opacity: 0.7;
+}
+
+html .screen-title {
+  font-size: min(1.875rem, 15vw);
+  line-height: 1.2;
+}
+
+html .screen-title.greeting {
+  font-size: min(1.875rem, 8vw);
+}
+
+/* Keep the attribution at the bottom while the SDK loads the passage. */
+html .daily-card > div {
+  min-height: inherit;
+}
+
+html .daily-card > div > :last-child {
+  margin-top: auto;
+}
+
+/* The reference fills the second line once the verse is available. */
+html .daily-card > div > :first-child > :nth-child(2) {
+  min-height: 40px;
+}
+
 @layer base {
   :root {
     /* Simple Bible — Light · white surfaces · neutral grays · red accent (#E5384A) */
@@ -42,7 +87,8 @@
 
   .dark:root {
     /* Simple Bible — Dark · near-black surfaces · cool grays · red accent (#FF4F5E) */
-    --background: 225 13% 6%;
+    /* Match the native reader's gray50 (#121212), including the tab rail. */
+    --background: 0 0% 7.06%;
     --foreground: 220 13% 95%;
     /* YouVersion SDK card surface (gray45) — matches Verse of the Day */
     --card: 0 3% 13%;

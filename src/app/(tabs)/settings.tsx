@@ -63,35 +63,45 @@ function AccountSection() {
   return (
     <>
       <SectionLabel className="mb-2.5 mt-7">Account</SectionLabel>
-      <View className="bg-card rounded-[20px] px-4 py-[15px]">
-        <Text className="text-foreground text-base font-medium">{accountTitle(state, isLoading)}</Text>
-        <Text className="text-muted-foreground mt-1 text-[13px] leading-5">{accountDetail(state)}</Text>
-        <View className="mt-4 w-full gap-3">
-          {showAppleSignIn ? (
-            <AppleSignInButton
-              colorScheme={colorScheme}
-              onPress={() => {
-                void signInWithApple();
-              }}
-            />
-          ) : null}
-          {state.status === 'apple' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                void signOutApple();
-              }}
-              className="border-border bg-background h-12 w-full items-center justify-center rounded-full border">
-              <Text className="text-foreground text-sm font-semibold">Sign out</Text>
-            </Pressable>
-          ) : null}
-          <View className="w-full items-stretch">
-            <YouVersionAuthButton mode="auto" background={colorScheme} />
-          </View>
-        </View>
-        {appleError ? (
-          <Text className="text-destructive mt-3 text-center text-[13px] leading-5">{appleError}</Text>
-        ) : null}
+      <View className="bg-card min-h-[204px] rounded-[20px] px-4 py-[15px] max-sm:min-h-[224px]">
+        <Text className="text-foreground text-base font-medium">
+          {accountTitle(state, isLoading)}
+        </Text>
+        {!isLoading && (
+          <>
+            <Text className="text-muted-foreground mt-1 text-[13px] leading-5">
+              {accountDetail(state)}
+            </Text>
+            <View className="mt-4 w-full gap-3">
+              {showAppleSignIn ? (
+                <AppleSignInButton
+                  colorScheme={colorScheme}
+                  onPress={() => {
+                    void signInWithApple();
+                  }}
+                />
+              ) : null}
+              {state.status === 'apple' ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    void signOutApple();
+                  }}
+                  className="border-border bg-background h-12 w-full items-center justify-center rounded-full border">
+                  <Text className="text-foreground text-sm font-semibold">Sign out</Text>
+                </Pressable>
+              ) : null}
+              <View className="w-full items-stretch">
+                <YouVersionAuthButton mode="auto" background={colorScheme} />
+              </View>
+            </View>
+            {appleError ? (
+              <Text className="text-destructive mt-3 text-center text-[13px] leading-5">
+                {appleError}
+              </Text>
+            ) : null}
+          </>
+        )}
       </View>
     </>
   );
@@ -132,7 +142,7 @@ function AppearanceSection() {
         <Text className="text-muted-foreground mt-1 text-[13px] leading-5">
           Choose light, dark, or match your device setting.
         </Text>
-        <View className="mt-4 flex-row gap-2">
+        <View className="mt-4 flex-row flex-wrap gap-2">
           {THEME_OPTIONS.map((option) => {
             const selected = preference === option.value;
             return (
@@ -141,7 +151,7 @@ function AppearanceSection() {
                 onPress={() => setPreference(option.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                className={`flex-1 items-center rounded-xl py-2.5 ${
+                className={`min-h-11 grow basis-[30%] items-center justify-center rounded-xl py-2.5 web:min-w-fit ${
                   selected ? 'bg-accent' : 'bg-background'
                 }`}>
                 <Text
@@ -161,20 +171,22 @@ function AppearanceSection() {
 
 export default function SettingsScreen() {
   return (
-    <SafeAreaView edges={['top']} className="bg-background flex-1">
+    <SafeAreaView edges={['top', 'left', 'right']} className="bg-background flex-1">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="px-5 pb-6 pt-3">
-        <Text className="text-foreground text-3xl font-extrabold tracking-tight">Settings</Text>
+        <Text className="screen-title text-foreground text-3xl font-extrabold tracking-tight">
+          Settings
+        </Text>
 
         <AccountSection />
 
         <AppearanceSection />
 
-        <DangerZoneSection />
-
         <Text className="text-muted-foreground mt-7 px-2 text-center text-[13px] leading-5">
-          Scripture content is provided by YouVersion. Version-specific copyright attributions appear
-          in the reader where required.
+          Scripture content is provided by YouVersion. Version-specific copyright attributions
+          appear in the reader where required.
         </Text>
+
+        <DangerZoneSection />
       </ScrollView>
     </SafeAreaView>
   );

@@ -22,7 +22,7 @@ export const TabButton = forwardRef<View, TabButtonProps>(
     return (
       <Pressable
         ref={ref}
-        className="flex-1 flex-col items-center justify-center gap-1.5"
+        className="min-h-11 flex-1 flex-col items-center justify-center gap-1.5 active:opacity-70 motion-safe:active:scale-[0.97]"
         {...props}>
         <Icon
           as={icon}

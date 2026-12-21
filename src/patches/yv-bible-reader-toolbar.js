@@ -5,6 +5,7 @@
  */
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
+import { useSpreadToolbar } from '../components/reader-pages';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, useWindowDimensions, } from 'react-native';
 import { Button } from '../../node_modules/@youversion/platform-react-native-expo-ui/build/components/ui/button';
 import { Popover } from '../../node_modules/@youversion/platform-react-native-expo-ui/build/components/ui/popover';
@@ -169,13 +170,14 @@ export function BibleReaderToolbar({ bookLabel, isBookTitleLoading, chapter, ver
     const capsule = capsuleStyle(tokens, theme);
     const clip = capsuleClipStyle(tokens);
     // Seeded with the window width so a full-width reader is right on its first frame.
-    const { width: windowWidth } = useWindowDimensions();
-    const [rowWidth, setRowWidth] = useState(windowWidth);
+    const { width: windowWidth, height } = useWindowDimensions();
+    const [{ width: rowWidth, height: rowHeight }, setRow] = useState({ width: windowWidth, height: 0 });
+    const spread = useSpreadToolbar(rowWidth, height - rowHeight);
     const versionWidth = versionLabelWidth(rowWidth) + 2 * VERSION_PADDING;
     const onRowLayout = (event) => {
-        setRowWidth(event.nativeEvent.layout.width);
+        setRow(event.nativeEvent.layout);
     };
-    return (_jsxs(View, { testID: "reader-toolbar", onLayout: onRowLayout, style: [styles.row, { backgroundColor: tokens.background }], children: [_jsx(View, { testID: "reader-toolbar-chapter-capsule", style: [styles.chapterCapsule, capsule], children: _jsxs(View, { testID: "reader-toolbar-chapter-clip", style: [styles.chapterClip, clip], children: [_jsx(Button, { variant: "ghost", size: "icon", disabled: !canGoPrevious, onPress: onPreviousChapterPress, accessibilityLabel: t('previousChapterAriaLabel'), testID: "reader-toolbar-previous-chapter", style: styles.chevron, children: _jsx(Button.Icon, { as: ChevronLeftIcon }) }), _jsx(Button, { variant: "ghost", size: "lg", disabled: isBookTitleLoading, onPress: onChapterPress, accessibilityLabel: chapterAriaLabel, accessibilityValue: Platform.OS === 'ios' && !isBookTitleLoading && bookLabel
+    return (_jsxs(View, { testID: "reader-toolbar", onLayout: onRowLayout, style: [styles.row, spread?.row, { backgroundColor: tokens.background }], children: [_jsx(View, { testID: "reader-toolbar-chapter-capsule", style: [styles.chapterCapsule, spread?.chapter, capsule], children: _jsxs(View, { testID: "reader-toolbar-chapter-clip", style: [styles.chapterClip, clip], children: [_jsx(Button, { variant: "ghost", size: "icon", disabled: !canGoPrevious, onPress: onPreviousChapterPress, accessibilityLabel: t('previousChapterAriaLabel'), testID: "reader-toolbar-previous-chapter", style: styles.chevron, children: _jsx(Button.Icon, { as: ChevronLeftIcon }) }), _jsx(Button, { variant: "ghost", size: "lg", disabled: isBookTitleLoading, onPress: onChapterPress, accessibilityLabel: chapterAriaLabel, accessibilityValue: Platform.OS === 'ios' && !isBookTitleLoading && bookLabel
                                 ? { text: `${bookLabel} ${chapter}` }
                                 : undefined, testID: "reader-toolbar-chapter", style: styles.chapter, children: _jsx(ChapterContent, { bookLabel: bookLabel, isBookTitleLoading: isBookTitleLoading, chapter: chapter }) }), _jsx(Button, { variant: "ghost", size: "icon", disabled: !canGoNext, onPress: onNextChapterPress, accessibilityLabel: t('nextChapterAriaLabel'), testID: "reader-toolbar-next-chapter", style: styles.chevron, children: _jsx(Button.Icon, { as: ChevronRightIcon }) })] }) }), _jsx(View, { testID: "reader-toolbar-version-capsule", style: capsule, children: _jsx(View, { testID: "reader-toolbar-version-clip", style: clip, children: _jsx(Button, { variant: "ghost", size: "lg", disabled: isVersionLoading, onPress: onVersionPress, accessibilityLabel: versionAriaLabel, testID: "reader-toolbar-version", style: [styles.version, { width: versionWidth }], children: _jsx(VersionContent, { versionLabel: versionLabel, isVersionLoading: isVersionLoading }) }) }) }), _jsx(ToolbarSearchAction, { onPress: onSearchPress }), _jsx(ToolbarMoreMenu, { showAuth: showAuth, signedIn: signedIn, onSettingsPress: onSettingsPress, onSignInPress: onSignInPress, onSignOutPress: onSignOutPress })] }));
 }

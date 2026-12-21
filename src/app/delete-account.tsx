@@ -87,14 +87,14 @@ export default function DeleteAccountScreen() {
   const { title, bullets } = explanationFor(state);
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="bg-background flex-1">
+    <SafeAreaView className="bg-background flex-1">
       <View className="border-border flex-row items-center justify-between border-b px-4 py-3">
         <Text className="text-foreground text-lg font-bold">Delete account</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close"
           onPress={() => router.back()}
-          className="h-10 w-10 items-center justify-center rounded-full">
+          className="h-11 w-11 items-center justify-center rounded-full">
           <Text className="text-muted-foreground text-2xl leading-none">×</Text>
         </Pressable>
       </View>
@@ -103,11 +103,16 @@ export default function DeleteAccountScreen() {
         {step === 'deleting' ? (
           <View className="flex-1 items-center justify-center py-16">
             <ActivityIndicator size="large" />
-            <Text className="text-muted-foreground mt-4 text-center text-sm">Removing account data…</Text>
+            <Text className="text-muted-foreground mt-4 text-center text-sm">
+              Removing account data…
+            </Text>
           </View>
         ) : null}
 
-        {step === 'confirm' ? (
+        {step === 'confirm' && isLoading ? (
+          <ActivityIndicator accessibilityLabel="Checking sign-in" />
+        ) : null}
+        {step === 'confirm' && !isLoading && state.status !== 'signed-out' ? (
           <>
             <Text className="text-foreground text-xl font-bold leading-7">{title}</Text>
             <View className="mt-5 gap-3">
@@ -130,10 +135,7 @@ export default function DeleteAccountScreen() {
                 }}>
                 <Text>Delete account</Text>
               </Button>
-              <Button
-                variant="outline"
-                className="h-12 rounded-full"
-                onPress={() => router.back()}>
+              <Button variant="outline" className="h-12 rounded-full" onPress={() => router.back()}>
                 <Text>Cancel</Text>
               </Button>
             </View>
@@ -142,15 +144,17 @@ export default function DeleteAccountScreen() {
 
         {step === 'done' ? (
           <>
-            <Text className="text-foreground text-xl font-bold leading-7">Account removed from this app</Text>
+            <Text className="text-foreground text-xl font-bold leading-7">
+              Account removed from this app
+            </Text>
             <Text className="text-muted-foreground mt-3 text-[15px] leading-6">
               Local sign-in data for Simple Bible has been cleared and you are signed out.
             </Text>
             {deletedProvider === 'youversion' ? (
               <>
                 <Text className="text-muted-foreground mt-4 text-[15px] leading-6">
-                  To permanently delete your YouVersion member account (highlights, notes, and other data on
-                  YouVersion’s servers), use YouVersion’s account settings in your browser.
+                  To permanently delete your YouVersion member account (highlights, notes, and other
+                  data on YouVersion’s servers), use YouVersion’s account settings in your browser.
                 </Text>
                 <Button
                   variant="outline"
@@ -173,14 +177,12 @@ export default function DeleteAccountScreen() {
               </>
             ) : deletedProvider === 'apple' ? (
               <Text className="text-muted-foreground mt-4 text-[15px] leading-6">
-                Apple Sign In for this app is stored only on your device. Revoking the app connection requires
-                iOS Settings (Apple ID → Sign in with Apple); Simple Bible has no server to complete Apple’s
-                token revocation API.
+                Apple Sign In for this app is stored only on your device. Revoking the app
+                connection requires iOS Settings (Apple ID → Sign in with Apple); Simple Bible has
+                no server to complete Apple’s token revocation API.
               </Text>
             ) : null}
-            <Button
-              className="mt-8 h-12 rounded-full"
-              onPress={() => router.replace('/settings')}>
+            <Button className="mt-8 h-12 rounded-full" onPress={() => router.replace('/settings')}>
               <Text>Back to Settings</Text>
             </Button>
           </>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, useColorScheme } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -11,20 +11,21 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@/components/ui/text';
 import { THEME } from '@/lib/theme';
+import { useThemePreference } from '@/providers/theme-preference';
 
 /** Matches `imageWidth` in the expo-splash-screen config so the icon never jumps. */
 const ICON_SIZE = 100;
-const CAPTION_DURATION = 260;
-const HOLD = 420;
-const FADE_DURATION = 400;
+const CAPTION_DURATION = 180;
+const HOLD = 200;
+const FADE_DURATION = 200;
 
 const LIGHT_ICON = require('../../assets/images/splash-icon.png');
 const DARK_ICON = require('../../assets/images/splash-icon-dark.png');
 
 export function AnimatedSplashOverlay() {
-  const colorScheme = useColorScheme();
+  const { colorScheme } = useThemePreference();
   const [visible, setVisible] = useState(true);
-  const theme = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const theme = THEME[colorScheme];
 
   const opacity = useSharedValue(1);
   const scale = useSharedValue(1);
@@ -32,7 +33,7 @@ export function AnimatedSplashOverlay() {
   const captionOffset = useSharedValue(8);
 
   useEffect(() => {
-    const easing = Easing.out(Easing.quad);
+    const easing = Easing.bezier(0.23, 1, 0.32, 1);
 
     captionOpacity.value = withTiming(1, { duration: CAPTION_DURATION, easing });
     captionOffset.value = withTiming(0, { duration: CAPTION_DURATION, easing });
