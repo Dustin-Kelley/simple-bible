@@ -1,0 +1,124 @@
+name: EAS OTA (iOS production)
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-ota-ios-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish production OTA (iOS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Generate iOS runtime fingerprint
+        id: fingerprint
+        run: |
+          hash="$(npx expo-updates fingerprint:generate --platform ios | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).hash")"
+          echo "hash=${hash}" >> "$GITHUB_OUTPUT"
+          echo "iOS runtime fingerprint: \`${hash}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check for matching production App Store build
+        id: guard
+        env:
+          FINGERPRINT: ${{ steps.fingerprint.outputs.hash }}
+        run: |
+          set -euo pipefail
+          builds="$(eas build:list \
+            --platform ios \
+            --status finished \
+            --build-profile production \
+            --distribution store \
+            --runtime-version "$FINGERPRINT" \
+            --json \
+            --non-interactive \
+            --limit 1)"
+          match_count="$(printf '%s' "$builds" | node -pe "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(Array.isArray(d)?d.length:0)")"
+          if [ "$match_count" -gt 0 ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "Found at least one finished production App Store iOS build for runtime \`${FINGERPRINT}\`." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## OTA skipped — native build required"
+              echo ""
+              echo "The iOS fingerprint for this commit is \`${FINGERPRINT}\`. There is no **finished production App Store build** on EAS with that runtime version, so publishing an OTA would not reach users on the live app."
+              echo ""
+              echo "Ship a new native build (\`eas build --platform ios --profile production\`), submit to App Store Connect, and wait for App Review. After that build is on the store, merges to \`master\` can OTA again for this fingerprint."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Resolve update message
+        id: message
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          if [ -n "${HEAD_MESSAGE:-}" ]; then
+            msg="$(printf '%s' "$HEAD_MESSAGE" | head -n 1)"
+          else
+            msg="$(git log -1 --pretty=%s)"
+          fi
+          echo "text=${msg}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish EAS Update
+        if: steps.guard.outputs.publish == 'true'
+        id: update
+        env:
+          UPDATE_MESSAGE: ${{ steps.message.outputs.text }}
+        run: |
+          set -euo pipefail
+          json="$(eas update \
+            --channel production \
+            --platform ios \
+            --environment production \
+            --clear-cache \
+            --message "$UPDATE_MESSAGE" \
+            --non-interactive \
+            --json)"
+          group="$(printf '%s' "$json" | node -pe "const u=JSON.parse(require('fs').readFileSync(0,'utf8')); const a=Array.isArray(u)?u:[u]; console.log(a[0]?.group ?? '')")"
+          if [ -z "$group" ]; then
+            echo "Could not read update group id from eas update --json output." >&2
+            exit 1
+          fi
+          dashboard="https://expo.dev/accounts/dustinkelley/projects/simple-bible/updates/${group}"
+          echo "group=${group}" >> "$GITHUB_OUTPUT"
+          echo "dashboard=${dashboard}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## EAS OTA published (iOS production)"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Runtime fingerprint | \`${{ steps.fingerprint.outputs.hash }}\` |"
+            echo "| Update message | ${UPDATE_MESSAGE} |"
+            echo "| Update group ID | \`${group}\` |"
+            echo "| EAS dashboard | [View update group](${dashboard}) |"
+          } >> "$GITHUB_STEP_SUMMARY"
