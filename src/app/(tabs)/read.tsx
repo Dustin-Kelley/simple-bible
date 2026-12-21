@@ -93,11 +93,11 @@ export default function ReadScreen() {
   }, []);
 
   if (!location) {
-    return <SafeAreaView edges={['top']} className="bg-background flex-1" />;
+    return <View className="bg-background flex-1" />;
   }
 
   return (
-    <SafeAreaView edges={['top']} className="bg-background flex-1">
+    <SafeAreaView edges={['top', 'left', 'right']} className="bg-background flex-1">
       <View className="flex-1">
         <BibleReader
           navigation={navigation}

@@ -1,0 +1,142 @@
+diff --git a/node_modules/@youversion/platform-react-native-expo-ui/build/native/bible-reader-native.js b/node_modules/@youversion/platform-react-native-expo-ui/build/native/bible-reader-native.js
+index 401427f..7e89944 100644
+--- a/node_modules/@youversion/platform-react-native-expo-ui/build/native/bible-reader-native.js
++++ b/node_modules/@youversion/platform-react-native-expo-ui/build/native/bible-reader-native.js
+@@ -14,6 +14,7 @@ import { READER_LINE_SPACING } from '../stores/types/reader-line-spacing';
+ import { sansFace } from '../theme/fonts';
+ import { toHex6 } from './scripture/highlight-colors';
+ import { highlightEndRoom, Passage } from './scripture/passage';
++import { READER_MARGIN as GUTTER, SPREAD_MAX_WIDTH, useReaderPages } from '../../../../../src/components/reader-pages';
+ import { usePassageStyle } from './scripture/passage-style';
+ import { buildVerseSelection, parseFocusPassageId } from './scripture/selection';
+ import { lineMultiple } from './scripture/styles';
+@@ -33,7 +34,6 @@ const MAX_WIDTH = 700;
+ // so lines break at the same words as the other native readers. The highlight pad
+ // is subtracted here and added back on the paragraph, so the words stay put and a
+ // full line's highlight can run past them.
+-const GUTTER = 32;
+ // Swift shows the reference only in the toolbar, so the text opens under its vertical padding.
+ const TOP_PADDING = 16;
+ const EMPTY_SELECTION = new Set();
+@@ -239,12 +239,14 @@ export function BibleReaderNative(props) {
+     lineTokenRef.current = passage === null ? '' : `${passage.key}|${fontSize}|${lineSpacing}`;
+     const blockRefs = useRef(new Map());
+     const layoutKey = passage?.key ?? null;
++    const pages = useReaderPages(scrollRef, blockLayouts, layoutKey);
+     const onBlockLayout = useCallback((index, y, height) => {
+         if (blockLayouts.current.key !== layoutKey) {
+             blockLayouts.current = { key: layoutKey, byIndex: new Map() };
+         }
+         blockLayouts.current.byIndex.set(index, { y, height });
+-    }, [layoutKey]);
++        pages.restore(index, y);
++    }, [layoutKey, pages.restore]);
+     const onVerseLines = useCallback((index, boxes) => {
+         if (boxes === null || boxes.size === 0) {
+             return;
+@@ -358,6 +360,7 @@ export function BibleReaderNative(props) {
+                 return;
+             }
+             if (layout !== undefined && scrollsToVerse) {
++                pages.focus.current?.(blockIndex);
+                 const verseBox = needsVerseLine && stored !== undefined && target !== null
+                     ? focusLineBox(stored, target.verses)
+                     : null;
+@@ -417,12 +420,13 @@ export function BibleReaderNative(props) {
+     else if (load.error !== null) {
+         message = t(passageErrorKey(load.error));
+     }
+-    return (_jsxs(View, { style: { flex: 1, backgroundColor: background }, children: [_jsx(ScrollView, { ref: scrollRef, onLayout: (event) => {
++    return (_jsxs(View, { style: { flex: 1, backgroundColor: background }, children: [_jsx(ScrollView, { ref: scrollRef, onScroll: pages.onScroll, onLayout: (event) => {
++                    pages.onLayout(event);
+                     viewportHeight.current = event.nativeEvent.layout.height;
+                 }, onTouchStart: focusDim === null ? undefined : clearDim, onScrollBeginDrag: focusDim === null ? undefined : clearDim, contentContainerStyle: { paddingBottom: bottomScrollPadding }, children: _jsxs(View, { style: {
+                         alignSelf: 'center',
+                         width: '100%',
+-                        maxWidth: MAX_WIDTH + GUTTER * 2,
++                        maxWidth: pages.wide ? SPREAD_MAX_WIDTH : MAX_WIDTH + GUTTER * 2,
+                         paddingHorizontal: GUTTER - highlightEndRoom(fontSize),
+                         paddingTop: TOP_PADDING,
+                     }, children: [message !== null ? (_jsxs(View, { style: { alignItems: 'center', gap: 16 }, children: [_jsx(RNText, { allowFontScaling: false, style: {
+@@ -435,7 +439,7 @@ export function BibleReaderNative(props) {
+                                     !unavailable &&
+                                     (versionLookupBlocked || load.error !== 'unavailable') && (_jsx(Button, { variant: "outline", onPress: versionLookupBlocked ? retryVersion : load.retry, children: _jsx(Button.Text, { children: t('retry') }) }))] })) : passage === null || (awaitingLanguage && passage.key === currentKey) ? (showSpinner && _jsx(ActivityIndicator, { accessibilityLabel: t('loading'), color: muted })) : (_jsx(View, { onLayout: (event) => {
+                                 passageTop.current = event.nativeEvent.layout.y;
+-                            }, pointerEvents: isCurrent ? 'auto' : 'none', style: { opacity: isCurrent ? 1 : 0.4 }, children: _jsx(Passage, { blocks: passage.parsed.blocks, look: look, selected: selected, paint: paint, focus: focusDim, onVersePress: onVersePress, onNotePress: onNotePress, indicators: noteIndicators, onIndicatorPress: noteIndicators === undefined ? undefined : onNoteIndicatorPress, onBlockLayout: onBlockLayout, onBlockRef: onBlockRef, probeVerses: probeVerses, onVerseLines: onVerseLines }, passage.key) })), message === null && !awaitingLanguage && isCurrent && copyright.copyright !== null && (_jsxs(RNText, { allowFontScaling: false, style: {
++                            }, pointerEvents: isCurrent ? 'auto' : 'none', style: { opacity: isCurrent ? 1 : 0.4 }, children: _jsx(Passage, { pages: pages.render, blocks: passage.parsed.blocks, look: look, selected: selected, paint: paint, focus: focusDim, onVersePress: onVersePress, onNotePress: onNotePress, indicators: noteIndicators, onIndicatorPress: noteIndicators === undefined ? undefined : onNoteIndicatorPress, onBlockLayout: onBlockLayout, onBlockRef: onBlockRef, probeVerses: probeVerses, onVerseLines: onVerseLines }, passage.key) })), message === null && !awaitingLanguage && isCurrent && copyright.copyright !== null && (_jsxs(RNText, { allowFontScaling: false, style: {
+                                 alignSelf: 'center',
+                                 maxWidth: 280,
+                                 paddingTop: 16,
+diff --git a/node_modules/@youversion/platform-react-native-expo-ui/build/native/native-sheet.js b/node_modules/@youversion/platform-react-native-expo-ui/build/native/native-sheet.js
+index 8054fc6..a720597 100644
+--- a/node_modules/@youversion/platform-react-native-expo-ui/build/native/native-sheet.js
++++ b/node_modules/@youversion/platform-react-native-expo-ui/build/native/native-sheet.js
+@@ -63,7 +63,7 @@ function NativeSheetImpl({ isOpen, openKey, contentStyle, enableContentPanningGe
+     return (_jsx(Portal, { name: `native-sheet-${sheetId}`, hostName: HOST_NAME, children: _jsx(SheetHost, { isActive: isActive, isOpen: isOpen, openKey: openKey, contentStyle: contentStyle, enableContentPanningGesture: enableContentPanningGesture, onClose: onClose, onDismissKeyboardStart: onDismissKeyboardStart, onClosed: onClosed, modal: modal, dismissible: dismissible, panActiveOffsetY: panActiveOffsetY, theme: theme, backgroundColor: backgroundColor, bottomInsetColor: bottomInsetColor, keyboardBehavior: keyboardBehavior, keyboardBlurBehavior: keyboardBlurBehavior, showHeader: showHeader, headerTitle: headerTitle, children: children }) }));
+ }
+ function SheetHost({ isActive, isOpen, openKey, contentStyle, enableContentPanningGesture, onClose, onDismissKeyboardStart, onClosed, modal, dismissible, panActiveOffsetY, children, theme, backgroundColor, bottomInsetColor, keyboardBehavior, keyboardBlurBehavior, showHeader, headerTitle, }) {
+-    const { bottom } = useSafeAreaInsets();
++    const { bottom, left, right } = useSafeAreaInsets();
+     const { width: windowWidth } = useWindowDimensions();
+     const { t } = useSdkTranslation();
+     const sheetRef = useRef(null);
+@@ -82,9 +82,10 @@ function SheetHost({ isActive, isOpen, openKey, contentStyle, enableContentPanni
+     // pre-warmed hosts too, so matchContents WebViews measure at the final width.
+     // See lib/native-sheet-max-width.ts for why a margin instead of maxWidth.
+     const sheetStyle = useMemo(() => {
+-        const margin = sheetHorizontalMargin(windowWidth);
++        // Keep sheet controls clear of the camera on rotated iPhones.
++        const margin = Math.max(sheetHorizontalMargin(windowWidth), left, right);
+         return margin > 0 ? [styles.sheet, { marginHorizontal: margin }] : styles.sheet;
+-    }, [windowWidth]);
++    }, [windowWidth, left, right]);
+     const surfaceColor = backgroundColor ?? (theme ? SHEET_SURFACE[theme] : undefined);
+     // The shadow is keyed off `theme`, not `surfaceColor`. An explicit
+     // `backgroundColor` on an unthemed sheet gets no shadow instead of a guessed
+@@ -94,10 +95,11 @@ function SheetHost({ isActive, isOpen, openKey, contentStyle, enableContentPanni
+     const backgroundStyle = useMemo(() => {
+         if (!surfaceColor)
+             return undefined;
+-        if (!theme)
++        // Pre-warmed sheets sit just below the viewport. Their shadows extend above it.
++        if (!theme || !isActive)
+             return { backgroundColor: surfaceColor };
+         return { backgroundColor: surfaceColor, boxShadow: SHEET_TOP_SHADOW[theme] };
+-    }, [surfaceColor, theme]);
++    }, [surfaceColor, theme, isActive]);
+     const handleIndicatorStyle = useMemo(() => (theme ? [styles.handle, { backgroundColor: SHEET_HANDLE[theme] }] : styles.handle), [theme]);
+     // Keep closed sheets out of the accessibility tree without changing iOS layout.
+     const hideSheetFromAccessibility = !isActive;
+diff --git a/node_modules/@youversion/platform-react-native-expo-ui/build/native/scripture/passage.js b/node_modules/@youversion/platform-react-native-expo-ui/build/native/scripture/passage.js
+index 9b55da0..9d7a40b 100644
+--- a/node_modules/@youversion/platform-react-native-expo-ui/build/native/scripture/passage.js
++++ b/node_modules/@youversion/platform-react-native-expo-ui/build/native/scripture/passage.js
+@@ -63,13 +63,13 @@ const NBSP = '\u00a0';
+ // An inline view is a break opportunity on both sides; this keeps a verse label on the
+ // line of its first word, and a note marker on the line of its last, as Swift does.
+ const WORD_JOINER = '\u2060';
+-export function Passage({ blocks, ...rest }) {
++export function Passage({ blocks, pages, ...rest }) {
+     const { fontSize } = rest.look;
+     // Stable across taps, so the memoized blocks keep their `rule` and `previous` props.
+     const resolved = useMemo(() => blocks.map((block) => resolveBlock(block.classes, fontSize)), [blocks, fontSize]);
+     const runs = useMemo(() => passageRuns(blocks), [blocks]);
+     const plain = useMemo(() => resolveBlock([], fontSize), [fontSize]);
+-    return (_jsx(View, { style: { direction: rest.look.rtl ? 'rtl' : 'ltr' }, children: runs.map((run, at) => {
++    const children = runs.map((run, at) => {
+             if (run.kind === 'table') {
+                 return (_jsx(PassageTable, { rows: run.rows, blocks: blocks, resolved: resolved, plain: plain, ...rest }, `t${run.id}`));
+             }
+@@ -86,7 +86,11 @@ export function Passage({ blocks, ...rest }) {
+                     ? plain
+                     : (resolved[index - 1] ?? null);
+             return (_jsx(BlockView, { index: index, block: block, rule: resolved[index] ?? plain, previous: previous, ...rest }, `${index}:${blockStateKey(block, rest)}`));
+-        }) }));
++        });
++    if (pages && !runs.some(run => run.kind === 'table')) {
++        return pages(children, blocks, rest.look, rest.onBlockLayout);
++    }
++    return _jsx(View, { style: { direction: rest.look.rtl ? 'rtl' : 'ltr' }, children });
+ }
+ // Swift's table grid: `.padding()`, 15pt between columns, 10pt between text rows.
+ const TABLE_PAD = 16;

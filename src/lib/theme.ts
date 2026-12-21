@@ -36,7 +36,7 @@ export const THEME = {
     chart5: 'hsl(27 87% 67%)',
   },
   dark: {
-    background: 'hsl(225 13% 6%)',
+    background: '#121212',
     foreground: 'hsl(220 13% 95%)',
     card: CARD_SURFACE.dark,
     cardForeground: 'hsl(220 13% 95%)',

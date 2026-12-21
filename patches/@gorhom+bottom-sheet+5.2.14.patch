@@ -1,0 +1,24 @@
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
+index fc52033..a71de27 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
+@@ -900,7 +900,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+         /**
+          * return the current index position.
+          */
+-        return detents[currentIndex];
++        // Closed sheets have no entry in the open detents array.
++        return currentIndex === -1 ? closedDetentPosition : detents[currentIndex];
+       },
+       [
+         animatedContentGestureState,
+@@ -1584,7 +1585,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+      * @alias OnSnapPointsChange
+      */
+     useAnimatedReaction(
+-      () => animatedDetentsState.get().detents,
++      // A resize can move only the closed position (e.g. a full-height sheet).
++      () => animatedDetentsState.get(),
+       (result, previous) => {
+         /**
+          * if values did not change, and did handle on mount animation

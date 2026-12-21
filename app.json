@@ -21,6 +21,12 @@
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "infoPlist": {
+        "UISupportedInterfaceOrientations": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
@@ -120,7 +126,7 @@
           "imageWidth": 100,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#0D0E11",
+            "backgroundColor": "#121212",
             "image": "./assets/images/splash-icon-dark.png"
           }
         }

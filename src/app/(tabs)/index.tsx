@@ -141,16 +141,16 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} className="bg-background flex-1">
+    <SafeAreaView edges={['top', 'left', 'right']} className="bg-background flex-1">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerClassName="px-5 pb-6 pt-3">
         <View className="flex-row items-center gap-3">
-          <View className="min-w-0 flex-1">
+          <View className="min-h-[87px] min-w-0 flex-1">
             <Text className="text-muted-foreground text-[13px] font-semibold">
               {`${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`}
             </Text>
-            <Text className="text-foreground mt-1 text-3xl font-extrabold tracking-tight">
+            <Text className="screen-title greeting text-foreground mt-1 text-3xl font-extrabold tracking-tight">
               {greeting(now.getHours())}
             </Text>
             {firstName ? (
@@ -163,7 +163,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Clip to the SDK card radius so the card stays one shape. */}
-        <View className="mt-6 overflow-hidden rounded-2xl">
+        <View className="daily-card bg-card mt-6 min-h-[272px] overflow-hidden rounded-2xl web:max-sm:min-h-[306px]">
           <VerseOfTheDay
             versionId={DEFAULT_VERSION_ID}
             theme={votdTheme}
@@ -180,7 +180,7 @@ export default function HomeScreen() {
           }}
           disabled={openingDaily}
           accessibilityRole="button"
-          className="mt-3 items-center py-2">
+          className="mt-3 min-h-11 items-center justify-center py-2">
           <Text className="text-primary text-sm font-semibold">
             {openingDaily ? 'Opening…' : 'Read this verse'}
           </Text>
@@ -193,6 +193,7 @@ export default function HomeScreen() {
 
         <SectionLabel className="mb-3 mt-7">Continue reading</SectionLabel>
         <Pressable
+          accessibilityRole="button"
           onPress={() => openChapter(continueTarget)}
           className="bg-card dark:border-border flex-row items-center gap-4 rounded-[18px] p-[18px] dark:border">
           <View className="bg-accent h-[50px] w-[50px] items-center justify-center rounded-[14px]">
@@ -221,6 +222,7 @@ export default function HomeScreen() {
             {saved.slice(0, 5).map((item) => {
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={`${item.reference}-${item.versionId}-${item.savedAt}`}
                   onPress={() => openSaved(item)}
                   className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">

@@ -1,11 +1,11 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { useColorScheme } from 'react-native';
 
 import { THEME } from '@/lib/theme';
+import { useThemePreference } from '@/providers/theme-preference';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const theme = THEME[scheme === 'dark' ? 'dark' : 'light'];
+  const { colorScheme } = useThemePreference();
+  const theme = THEME[colorScheme];
 
   return (
     <NativeTabs backgroundColor={theme.background} tintColor={theme.primary}>
