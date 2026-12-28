@@ -21,6 +21,7 @@ import { ChevronRightIcon } from '../../node_modules/@youversion/platform-react-
 import { MoreIcon } from '../../node_modules/@youversion/platform-react-native-expo-ui/build/native/icons/more-icon';
 import { PersonIcon } from '../../node_modules/@youversion/platform-react-native-expo-ui/build/native/icons/person-icon';
 import { SearchIcon } from '../../node_modules/@youversion/platform-react-native-expo-ui/build/native/icons/search-icon';
+import { TransportPlayIcon } from '../../node_modules/@youversion/platform-react-native-expo-ui/build/native/icons/transport-icons';
 // Swift sets the picker labels in `.subheadline` (15/20). Inter ships no
 // semibold face, so bold is the closest registered weight.
 const LABEL_FONT_SIZE = 15;
@@ -62,12 +63,14 @@ const VERSION_LABEL_SHARE = 0.35;
 const PICKER_RESERVED = 2 * CHEVRON_HIT + CAPSULE_GAP + 2 * VERSION_PADDING;
 /** Search, More, and the gaps before each, beside the pickers. */
 const ACTIONS_WIDTH = SEARCH_HIT + MORE_HIT + 2 * CAPSULE_GAP;
+const AUDIO_ACTION_WIDTH = 44 + CAPSULE_GAP;
 /**
  * Swift's `ReaderNavigationPickers` gives the version label a fixed share of the
  * picker row, not its text width, so every version capsule is the same size.
  */
-export function versionLabelWidth(rowWidth) {
-    const pickerWidth = rowWidth - TOOLBAR_PADDING_START - TOOLBAR_PADDING_END - ACTIONS_WIDTH;
+export function versionLabelWidth(rowWidth, showsAudio = false) {
+    const actions = ACTIONS_WIDTH + (showsAudio ? AUDIO_ACTION_WIDTH : 0);
+    const pickerWidth = rowWidth - TOOLBAR_PADDING_START - TOOLBAR_PADDING_END - actions;
     const available = Math.max(0, pickerWidth - PICKER_RESERVED);
     return Math.min(VERSION_LABEL_MAX, Math.max(VERSION_LABEL_MIN, available * VERSION_LABEL_SHARE));
 }
@@ -155,7 +158,7 @@ function ToolbarMoreMenu({ showAuth, signedIn, onSettingsPress, onSignInPress, o
     const settingsHasRowBelow = showAuth;
     return (_jsxs(Popover, { children: [_jsx(Popover.Trigger, { testID: "reader-toolbar-menu", accessibilityLabel: t('moreMenuAriaLabel'), style: moreHitStyle(tokens), children: _jsx(MoreIcon, { color: tokens.foreground, size: TOOLBAR_ICON_SIZE }) }), _jsxs(Popover.Content, { align: "end", style: styles.menu, children: [_jsx(MenuRow, { testID: "reader-toolbar-settings", iconTestID: "reader-toolbar-settings-icon", onPress: onSettingsPress, showSeparator: settingsHasRowBelow, icon: _jsx(AaIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('fontAndSettings') }), showAuth && !signedIn ? (_jsx(MenuRow, { testID: "reader-toolbar-sign-in", iconTestID: "reader-toolbar-sign-in-icon", onPress: onSignInPress, icon: _jsx(PersonIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('signIn') })) : null, showAuth && signedIn ? (_jsx(MenuRow, { testID: "reader-toolbar-sign-out", iconTestID: "reader-toolbar-sign-out-icon", onPress: onSignOutPress, icon: _jsx(PersonIcon, { color: tokens.foreground, size: MENU_ICON_SIZE }), label: t('signOut') })) : null] })] }));
 }
-export function BibleReaderToolbar({ bookLabel, isBookTitleLoading, chapter, versionLabel, isVersionLoading, showAuth, signedIn, canGoPrevious, canGoNext, onPreviousChapterPress, onNextChapterPress, onChapterPress, onVersionPress, onSearchPress, onSettingsPress, onSignInPress, onSignOutPress, }) {
+export function BibleReaderToolbar({ bookLabel, isBookTitleLoading, chapter, versionLabel, isVersionLoading, showAuth, signedIn, canGoPrevious, canGoNext, onPreviousChapterPress, onNextChapterPress, onChapterPress, onVersionPress, onSearchPress, onSettingsPress, onSignInPress, onSignOutPress, onOpenAudio, }) {
     const tokens = useTokens();
     const theme = useTheme();
     const { t } = useSdkTranslation();
@@ -173,11 +176,11 @@ export function BibleReaderToolbar({ bookLabel, isBookTitleLoading, chapter, ver
     const { width: windowWidth, height } = useWindowDimensions();
     const [{ width: rowWidth, height: rowHeight }, setRow] = useState({ width: windowWidth, height: 0 });
     const spread = useSpreadToolbar(rowWidth, height - rowHeight);
-    const versionWidth = versionLabelWidth(rowWidth) + 2 * VERSION_PADDING;
+    const versionWidth = versionLabelWidth(rowWidth, onOpenAudio !== undefined) + 2 * VERSION_PADDING;
     const onRowLayout = (event) => {
         setRow(event.nativeEvent.layout);
     };
-    return (_jsxs(View, { testID: "reader-toolbar", onLayout: onRowLayout, style: [styles.row, spread?.row, { backgroundColor: tokens.background }], children: [_jsx(View, { testID: "reader-toolbar-chapter-capsule", style: [styles.chapterCapsule, spread?.chapter, capsule], children: _jsxs(View, { testID: "reader-toolbar-chapter-clip", style: [styles.chapterClip, clip], children: [_jsx(Button, { variant: "ghost", size: "icon", disabled: !canGoPrevious, onPress: onPreviousChapterPress, accessibilityLabel: t('previousChapterAriaLabel'), testID: "reader-toolbar-previous-chapter", style: styles.chevron, children: _jsx(Button.Icon, { as: ChevronLeftIcon }) }), _jsx(Button, { variant: "ghost", size: "lg", disabled: isBookTitleLoading, onPress: onChapterPress, accessibilityLabel: chapterAriaLabel, accessibilityValue: Platform.OS === 'ios' && !isBookTitleLoading && bookLabel
+    return (_jsxs(View, { testID: "reader-toolbar", onLayout: onRowLayout, style: [styles.row, spread?.row, { backgroundColor: tokens.background }], children: [onOpenAudio !== undefined && (_jsx(Pressable, { accessibilityRole: "button", accessibilityLabel: t('audio.play', { defaultValue: 'Play' }), testID: "readerAudioOpenLyrics", onPress: onOpenAudio, style: ({ pressed }) => [styles.audio, capsule, pressed && styles.searchPressed], children: _jsx(TransportPlayIcon, { color: tokens.foreground, size: 16 }) })), _jsx(View, { testID: "reader-toolbar-chapter-capsule", style: [styles.chapterCapsule, spread?.chapter, capsule], children: _jsxs(View, { testID: "reader-toolbar-chapter-clip", style: [styles.chapterClip, clip], children: [_jsx(Button, { variant: "ghost", size: "icon", disabled: !canGoPrevious, onPress: onPreviousChapterPress, accessibilityLabel: t('previousChapterAriaLabel'), testID: "reader-toolbar-previous-chapter", style: styles.chevron, children: _jsx(Button.Icon, { as: ChevronLeftIcon }) }), _jsx(Button, { variant: "ghost", size: "lg", disabled: isBookTitleLoading, onPress: onChapterPress, accessibilityLabel: chapterAriaLabel, accessibilityValue: Platform.OS === 'ios' && !isBookTitleLoading && bookLabel
                                 ? { text: `${bookLabel} ${chapter}` }
                                 : undefined, testID: "reader-toolbar-chapter", style: styles.chapter, children: _jsx(ChapterContent, { bookLabel: bookLabel, isBookTitleLoading: isBookTitleLoading, chapter: chapter }) }), _jsx(Button, { variant: "ghost", size: "icon", disabled: !canGoNext, onPress: onNextChapterPress, accessibilityLabel: t('nextChapterAriaLabel'), testID: "reader-toolbar-next-chapter", style: styles.chevron, children: _jsx(Button.Icon, { as: ChevronRightIcon }) })] }) }), _jsx(View, { testID: "reader-toolbar-version-capsule", style: capsule, children: _jsx(View, { testID: "reader-toolbar-version-clip", style: clip, children: _jsx(Button, { variant: "ghost", size: "lg", disabled: isVersionLoading, onPress: onVersionPress, accessibilityLabel: versionAriaLabel, testID: "reader-toolbar-version", style: [styles.version, { width: versionWidth }], children: _jsx(VersionContent, { versionLabel: versionLabel, isVersionLoading: isVersionLoading }) }) }) }), _jsx(ToolbarSearchAction, { onPress: onSearchPress }), _jsx(ToolbarMoreMenu, { showAuth: showAuth, signedIn: signedIn, onSettingsPress: onSettingsPress, onSignInPress: onSignInPress, onSignOutPress: onSignOutPress })] }));
 }
@@ -191,6 +194,13 @@ const styles = StyleSheet.create({
         paddingStart: TOOLBAR_PADDING_START,
         paddingEnd: TOOLBAR_PADDING_END,
         gap: CAPSULE_GAP,
+    },
+    audio: {
+        width: CHEVRON_HIT,
+        height: CAPSULE_MIN_HEIGHT,
+        minHeight: CAPSULE_MIN_HEIGHT,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     search: {
         width: SEARCH_HIT,
