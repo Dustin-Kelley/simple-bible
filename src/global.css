@@ -49,7 +49,7 @@ html .daily-card > div > :first-child > :nth-child(2) {
 
 @layer base {
   :root {
-    /* Simple Bible — Light · white surfaces · neutral grays · red accent (#E5384A) */
+    /* Simple Bible — Light · white surfaces · neutral grays · red accent (#D41C2E) */
     --background: 0 0% 100%;
     --foreground: 223 14% 10%;
     /* YouVersion SDK card surface (gray2) — matches Verse of the Day */
@@ -57,18 +57,18 @@ html .daily-card > div > :first-child > :nth-child(2) {
     --card-foreground: 223 14% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 223 14% 10%;
-    --primary: 354 77% 56%;
+    --primary: 354 77% 47%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 16% 96%;
     --secondary-foreground: 223 14% 10%;
     --muted: 220 16% 96%;
-    --muted-foreground: 218 8% 57%;
+    --muted-foreground: 218 8% 45%;
     --accent: 353 82% 96%;
-    --accent-foreground: 354 77% 56%;
-    --destructive: 354 77% 56%;
+    --accent-foreground: 354 77% 47%;
+    --destructive: 354 77% 47%;
     --border: 220 14% 93%;
     --input: 220 14% 93%;
-    --ring: 354 77% 56%;
+    --ring: 354 77% 47%;
     --radius: 0.625rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;

@@ -58,7 +58,7 @@ export function ProfileAvatar({ onPress, size = 48 }: ProfileAvatarProps) {
       accessibilityLabel={signedIn ? 'Open your profile' : 'Sign in'}
       onPress={onPress}
       // shrink-0 so a long greeting never squashes the avatar into an oval.
-      className="shrink-0 overflow-hidden"
+      className="shrink-0 overflow-hidden active:opacity-70 motion-safe:active:scale-[0.98]"
       style={box}>
       {avatarUrl && avatarUrl !== failedUrl ? (
         <Image

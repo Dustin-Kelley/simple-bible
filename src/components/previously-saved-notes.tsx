@@ -37,7 +37,7 @@ function NotesPrompt({ onSignInPress }: { onSignInPress: () => void }) {
     <Pressable
       onPress={onSignInPress}
       accessibilityRole="button"
-      className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
+      className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border active:opacity-70 motion-safe:active:scale-[0.98]">
       <Text className="text-foreground text-[15px] font-semibold leading-5">
         Sign in with YouVersion to see notes you have saved
       </Text>
@@ -61,10 +61,15 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
       return;
     }
 
-    setLoadState({ status: 'loading' });
+    // Refresh behind what is already shown, so revisiting Home doesn't swap it for a spinner.
+    const hasContent = (state: LoadState) => state.status === 'ready' || state.status === 'empty';
+    const fail = () =>
+      setLoadState((state) => (hasContent(state) ? state : { status: 'error' }));
+
+    setLoadState((state) => (hasContent(state) ? state : { status: 'loading' }));
     const token = await getAccessToken();
     if (token.status !== 'ok') {
-      setLoadState({ status: 'error' });
+      fail();
       return;
     }
 
@@ -77,7 +82,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
       }
       setLoadState({ status: 'ready', notes: sorted });
     } catch {
-      setLoadState({ status: 'error' });
+      fail();
     }
   }, [enabled, getAccessToken, notesApi]);
 
@@ -121,7 +126,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
           void loadNotes();
         }}
         accessibilityRole="button"
-        className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border">
+        className="bg-card dark:border-border rounded-[18px] px-[18px] py-4 dark:border active:opacity-70 motion-safe:active:scale-[0.98]">
         <Text className="text-foreground text-[15px] font-semibold">Could not load your notes</Text>
         <Text className="text-primary mt-1 text-[13px] font-semibold">Tap to try again</Text>
       </Pressable>
@@ -171,7 +176,7 @@ export function PreviouslySavedNotes({ authState }: { authState: AuthState }) {
             key={note.id}
             onPress={() => openNote(note)}
             disabled={!note.passage}
-            className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">
+            className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border active:opacity-70 motion-safe:active:scale-[0.98]">
             <Text className="text-primary text-xs font-semibold">{label}</Text>
             {snippet.length > 0 ? (
               <Text className="text-foreground mt-1.5 text-[13px] font-medium leading-5" numberOfLines={3}>

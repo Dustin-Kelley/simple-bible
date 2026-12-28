@@ -94,7 +94,7 @@ export default function DeleteAccountScreen() {
           accessibilityRole="button"
           accessibilityLabel="Close"
           onPress={() => router.back()}
-          className="h-11 w-11 items-center justify-center rounded-full">
+          className="h-11 w-11 items-center justify-center rounded-full active:opacity-70 motion-safe:active:scale-[0.98]">
           <Text className="text-muted-foreground text-2xl leading-none">×</Text>
         </Pressable>
       </View>
@@ -166,7 +166,7 @@ export default function DeleteAccountScreen() {
                 </Button>
                 <Pressable
                   accessibilityRole="link"
-                  className="mt-4"
+                  className="mt-4 active:opacity-70 motion-safe:active:scale-[0.98]"
                   onPress={() => {
                     void Linking.openURL(YOUVERSION_DELETE_ACCOUNT_HELP_URL);
                   }}>

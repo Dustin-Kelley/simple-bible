@@ -147,10 +147,14 @@ export default function HomeScreen() {
         contentContainerClassName="px-5 pb-6 pt-3">
         <View className="flex-row items-center gap-3">
           <View className="min-h-[87px] min-w-0 flex-1">
-            <Text className="text-muted-foreground text-[13px] font-semibold">
+            <Text
+              maxFontSizeMultiplier={1.4}
+              className="text-muted-foreground text-[13px] font-semibold">
               {`${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`}
             </Text>
-            <Text className="screen-title greeting text-foreground mt-1 text-3xl font-extrabold tracking-tight">
+            <Text
+              maxFontSizeMultiplier={1.4}
+              className="screen-title greeting text-foreground mt-1 text-3xl font-extrabold tracking-tight">
               {greeting(now.getHours())}
             </Text>
             {firstName ? (
@@ -180,7 +184,7 @@ export default function HomeScreen() {
           }}
           disabled={openingDaily}
           accessibilityRole="button"
-          className="mt-3 min-h-11 items-center justify-center py-2">
+          className="mt-3 min-h-11 items-center justify-center py-2 active:opacity-70 motion-safe:active:scale-[0.98]">
           <Text className="text-primary text-sm font-semibold">
             {openingDaily ? 'Opening…' : 'Read this verse'}
           </Text>
@@ -195,7 +199,7 @@ export default function HomeScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => openChapter(continueTarget)}
-          className="bg-card dark:border-border flex-row items-center gap-4 rounded-[18px] p-[18px] dark:border">
+          className="bg-card dark:border-border flex-row items-center gap-4 rounded-[18px] p-[18px] dark:border active:opacity-70 motion-safe:active:scale-[0.98]">
           <View className="bg-accent h-[50px] w-[50px] items-center justify-center rounded-[14px]">
             <Icon as={BookOpen} size={24} className="text-primary" strokeWidth={1.8} />
           </View>
@@ -212,7 +216,7 @@ export default function HomeScreen() {
         {state.status !== 'apple' ? (
           <>
             <SectionLabel className="mb-3 mt-7">Previously saved notes</SectionLabel>
-            <PreviouslySavedNotes authState={state} />
+            <PreviouslySavedNotes key={state.status} authState={state} />
           </>
         ) : null}
 
@@ -225,7 +229,7 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   key={`${item.reference}-${item.versionId}-${item.savedAt}`}
                   onPress={() => openSaved(item)}
-                  className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border">
+                  className="bg-card dark:border-border mb-2.5 rounded-[18px] px-[18px] py-4 dark:border active:opacity-70 motion-safe:active:scale-[0.98]">
                   <Text className="text-primary text-xs font-semibold">{item.label}</Text>
                   <Text className="text-muted-foreground mt-1 text-[13px] font-medium">
                     Open in reader
