@@ -87,7 +87,7 @@ function AccountSection() {
                   onPress={() => {
                     void signOutApple();
                   }}
-                  className="border-border bg-background h-12 w-full items-center justify-center rounded-full border">
+                  className="border-border bg-background h-12 w-full items-center justify-center rounded-full border active:opacity-70 motion-safe:active:scale-[0.98]">
                   <Text className="text-foreground text-sm font-semibold">Sign out</Text>
                 </Pressable>
               ) : null}
@@ -120,7 +120,7 @@ function DangerZoneSection() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/delete-account')}
-          className="border-destructive/50 bg-background h-12 w-full items-center justify-center rounded-full border">
+          className="border-destructive/50 bg-background h-12 w-full items-center justify-center rounded-full border active:opacity-70 motion-safe:active:scale-[0.98]">
           <Text className="text-destructive text-sm font-semibold">Delete account</Text>
         </Pressable>
         <Text className="text-muted-foreground mt-2.5 text-[13px] leading-5">
@@ -151,7 +151,7 @@ function AppearanceSection() {
                 onPress={() => setPreference(option.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                className={`min-h-11 grow basis-[30%] items-center justify-center rounded-xl py-2.5 web:min-w-fit ${
+                className={`min-h-11 grow basis-[30%] items-center justify-center rounded-xl py-2.5 web:min-w-fit active:opacity-70 motion-safe:active:scale-[0.98] ${
                   selected ? 'bg-accent' : 'bg-background'
                 }`}>
                 <Text
@@ -173,7 +173,9 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className="bg-background flex-1">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="px-5 pb-6 pt-3">
-        <Text className="screen-title text-foreground text-3xl font-extrabold tracking-tight">
+        <Text
+          maxFontSizeMultiplier={1.4}
+          className="screen-title text-foreground text-3xl font-extrabold tracking-tight">
           Settings
         </Text>
 
